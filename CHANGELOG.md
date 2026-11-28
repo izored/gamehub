@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - 📐 **Every logo the same size and place.** Logos are measured in the page: each one is cropped to its visible part, pinned to the same left and bottom edge, and sized for equal area, so long, square and tall logos all look about the same weight. Before, a logo with no empty margin, like an uploaded one, looked bigger and lower than Steam's.
 - 🖥️ **Rows reach the edge on wide screens.** Cards stopped growing at a 2000-pixel-wide window, so on a 2560-pixel screen a row of a few games ended well short of the right edge. Beyond 2000 pixels, cards now keep growing with the window.
+- 📏 **A taller billboard.** It can grow to 828 pixels instead of 720, so wide art isn't squeezed into a strip on a big screen.
 - 🎲 **The billboard opens on a random game,** a different one each time, instead of always the newest install.
 - 🖼️ **New home screenshot** in the README.
 
