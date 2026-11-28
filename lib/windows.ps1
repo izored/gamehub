@@ -1,6 +1,6 @@
-# Shared window and process helpers (a small C# class), used by watch-game.ps1, track-games.ps1
-# and controller-helper.ps1. Reads window titles and executable paths only; it never opens,
-# reads or stops another process.
+# Shared window and process helpers (a small C# class), used by open-hub.ps1, watch-game.ps1,
+# track-games.ps1 and controller-helper.ps1. Reads window titles and executable paths only; it
+# never opens, reads or stops another process.
 
 if (-not ('GameHubWindows' -as [type])) {
   Add-Type -TypeDefinition @'

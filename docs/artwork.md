@@ -24,7 +24,10 @@ If none exists, the card is drawn from the game's icon: a blurred icon backgroun
 On Favorites cards:
 
 - the logo is laid over the hero only when the hero comes from a source that has no title in it;
-- Steam's wide *header* image, which already contains the title, is used as a fallback.
+- Steam's wide *header* image, which already contains the title, is used as a fallback;
+- a background you uploaded on a game with no logo gets the game's name as text, because your image may have no title in it. Downloaded backgrounds without a logo, such as Epic's, usually have the title painted in, so they get no text.
+
+Some games have no logo anywhere Game Hub looks. Fortnite, for example, isn't on Steam, Epic's catalog has no logo image for it, and the Microsoft Store only has square tiles. Upload one with the pen › **Upload logo…**.
 
 ## Automatic download
 
@@ -72,7 +75,8 @@ Use the pen on a game's card:
 
 - **Search Steam artwork.** Pick the right Steam page when the automatic match failed or picked an edition you don't want. The choice is saved as `steamAppId`, so it survives rescans. It also replaces any custom cover or background.
 - **Upload cover… / Upload background…** Use any JPEG, PNG or WebP up to 25 MB. You can also drop an image file onto the cover preview.
-- **Remove custom cover / background.** Goes back to the store art.
+- **Upload logo…** Use a PNG or WebP with a transparent background, up to 25 MB. A JPEG is refused, because its background would show as a box.
+- **Remove custom cover / background / logo.** Goes back to the store art.
 
 Xbox app games get their Store id automatically. For other Microsoft Store games, set `msStoreId` in `overrides.json` and run **Fetch missing covers**. To keep a game on its generated card, set `noArt: true`.
 

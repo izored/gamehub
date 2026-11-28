@@ -57,7 +57,7 @@ Everything runs as the logged-in user, on `127.0.0.1`.
 │  ├─ ds4windows.ps1      DS4Windows Auto Profiles rules, what DS4Windows takes over
 │  ├─ controllers.ps1     your PlayStation controllers, Steam Input per game, controller facts and answers
 │  └─ shortcuts.ps1       hidden start (conhost --headless, VBScript fallback) for shortcuts
-├─ open-hub.ps1           start server if needed, open the page (Chrome or Edge app window)
+├─ open-hub.ps1           start server if needed, open the page (Chrome or Edge app window), or bring back the open one
 ├─ gamehub.vbs            hidden start on Windows 10 versions older than 2004
 ├─ install-shortcuts.ps1  creates Desktop / Start menu / Startup shortcuts with www/brand/icon.ico (draws it if missing)
 ├─ tools/
@@ -131,6 +131,8 @@ A web page can't minimize or focus its own window, so this part runs outside the
 While it watches a game, the watcher holds a second mutex, `Local\GameHubSession-<id>`. The outside-launch tracker takes the same one, so a session is recorded once, by whichever got there first.
 
 **The Game Hub window** is a Chrome, Edge, Brave, Vivaldi, Opera or Chromium window titled exactly `Game Hub`. That's the app window `open-hub.ps1` opens. A Game Hub tab inside a normal browser window has a longer title, so it's left alone. No other window is ever touched.
+
+**One window.** `open-hub.ps1` first looks for that window. If it's there, it restores it and brings it to the front (the same way as the controller's bring-back), and opens nothing. A mutex, `Local\GameHubOpen`, makes a quick second click wait until the first one's window has its title (10 seconds at most), so a double click doesn't open two either. In the default-browser fallback (no Chrome or Edge), the page opens as a normal tab, which isn't recognised, so each click opens a tab.
 
 **What it reads.** Window titles, and each process's executable path. The path is read with *query limited information* rights, which Windows grants even for games protected by anti-cheat. The watcher never opens, reads or stops any process.
 

@@ -34,7 +34,7 @@
   POST /api/pick              { kind: exe|folder, initial? }   native Windows file/folder dialog
   POST /api/steam/search      { q }                  Steam store search (artwork picker)
   POST /api/cover/steam       { id, appid }          download that Steam app's artwork for a game
-  POST /api/cover/upload?id=&kind=cover|hero   raw image bytes (JPEG/PNG/WebP, <= 25 MB)
+  POST /api/cover/upload?id=&kind=cover|hero|logo   raw image bytes (JPEG/PNG/WebP, <= 25 MB; a logo: PNG/WebP)
   POST /api/cover/reset       { id, kind }           drop a custom image
   Every POST needs "X-GameHub: 1" and a same-origin Origin, so other websites cannot trigger them.
   With lockToAccount on, every /api, /art, /covers and /export request also needs the cookie that only
@@ -436,12 +436,13 @@ while ($listener.IsListening) {
     # raw-bytes upload is the only POST without a JSON body
     if ($path -eq '/api/cover/upload') {
       $id = [string]$req.QueryString['id']; $kind = [string]$req.QueryString['kind']
-      if ($kind -notin @('cover', 'hero')) { Send-Error $ctx 400 'kind must be cover or hero'; continue }
+      if ($kind -notin @('cover', 'hero', 'logo')) { Send-Error $ctx 400 'kind must be cover, hero or logo'; continue }
       if (-not (Find-Game (Get-Catalog) $id)) { Send-Error $ctx 404 'Unknown game'; continue }
       $bytes = Read-Bytes $req 25MB
       if ($null -eq $bytes) { Send-Error $ctx 413 'Image is larger than 25 MB'; continue }
       $ext = Test-ImageBytes $bytes
       if (-not $ext) { Send-Error $ctx 415 'Only JPEG, PNG or WebP images are accepted'; continue }
+      if ($kind -eq 'logo' -and $ext -eq 'jpg') { Send-Error $ctx 415 'A logo must be a PNG or WebP, so its background can be transparent'; continue }
       Remove-CustomArt $id $kind
       $file = "$id-$kind.custom.$ext"
       [IO.File]::WriteAllBytes((Join-Path $coversDir $file), $bytes)
@@ -612,7 +613,7 @@ while ($listener.IsListening) {
         if (-not $g -or $appid -le 0) { Send-Error $ctx 404 'Unknown game or Steam app'; break }
         $saved = @(Save-SteamArt $appid $g.id $coversDir $null)
         if ($saved -notcontains 'cover') { Send-Error $ctx 502 "Steam has no cover image for app $appid"; break }
-        Remove-CustomArt $g.id 'cover'; Remove-CustomArt $g.id 'hero'
+        Remove-CustomArt $g.id 'cover'; Remove-CustomArt $g.id 'hero'; Remove-CustomArt $g.id 'logo'
         $ov = Get-Overrides; Set-GameOverride $ov $g.id @{ steamAppId = $appid; noArt = $null }; Save-Overrides $ov
         Write-Log "Steam art $appid for $($g.id): $($saved -join ', ')"
         Send-Obj $ctx 200 @{ ok = $true; saved = $saved }
@@ -620,7 +621,7 @@ while ($listener.IsListening) {
       }
       '/api/cover/reset' {
         $kind = [string]$body.kind
-        if ($kind -notin @('cover', 'hero')) { Send-Error $ctx 400 'kind must be cover or hero'; break }
+        if ($kind -notin @('cover', 'hero', 'logo')) { Send-Error $ctx 400 'kind must be cover, hero or logo'; break }
         Remove-CustomArt ([string]$body.id) $kind
         Send-Obj $ctx 200 @{ ok = $true }
         break

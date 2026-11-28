@@ -316,6 +316,7 @@ The server must be running for this. Fixes:
 | Sold on Steam under another title | Set `steamAppId`, or use the pen › **Search Steam artwork**. |
 | Microsoft Store game | Xbox app games use their own Store id automatically. For others, set `msStoreId`, the 12-character id from the Store URL. |
 | Neither | The user uploads an image with the pen › **Upload cover…**. |
+| A favorite with no logo (its card shows the name as text, or nothing) | The user uploads a transparent PNG with the pen › **Upload logo…**. |
 
 **Replace a wrong cover immediately** with Steam artwork:
 

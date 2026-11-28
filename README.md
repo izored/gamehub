@@ -1,4 +1,7 @@
-![Game Hub: the home page, with a featured game on the billboard and the Favorites row](docs/images/home.jpg)
+![Game Hub: the home page, with Grand Theft Auto VI on the billboard and the Favorites row](docs/images/home.jpg)
+
+<sub>*Yes, that's GTA VI, and no, it isn't out on PC yet. Like every PC player, I'm waiting on Rockstar.*<br>
+*Until then, seeing it in my own hub will have to do.*</sub>
 
 # Game Hub
 

@@ -149,9 +149,9 @@ Returns `{ "ok": true, "rescanning": <bool>, "ds4": { "written", "restarted", "r
 
 ## Artwork
 
-### `POST /api/cover/upload?id=<game id>&kind=cover|hero`
+### `POST /api/cover/upload?id=<game id>&kind=cover|hero|logo`
 
-The body is the **raw image bytes**, not JSON: JPEG, PNG or WebP, up to 25 MB. The type is checked from the file's first bytes. It's saved as `data/covers/<id>-<kind>.custom.<ext>`.
+The body is the **raw image bytes**, not JSON: JPEG, PNG or WebP, up to 25 MB. A logo must be PNG or WebP, so it can have a transparent background. The type is checked from the file's first bytes. It's saved as `data/covers/<id>-<kind>.custom.<ext>`.
 
 | Status | Meaning |
 |---|---|
@@ -159,11 +159,11 @@ The body is the **raw image bytes**, not JSON: JPEG, PNG or WebP, up to 25 MB. T
 | `400` | Bad `kind`. |
 | `404` | Unknown game. |
 | `413` | Larger than 25 MB. |
-| `415` | Not JPEG, PNG or WebP. |
+| `415` | Not JPEG, PNG or WebP, or a JPEG logo. |
 
 ### `POST /api/cover/reset`
 
-`{ "id": "<game id>", "kind": "cover" | "hero" }` deletes the custom image.
+`{ "id": "<game id>", "kind": "cover" | "hero" | "logo" }` deletes the custom image.
 
 ### `POST /api/steam/search`
 
@@ -171,7 +171,7 @@ The body is the **raw image bytes**, not JSON: JPEG, PNG or WebP, up to 25 MB. T
 
 ### `POST /api/cover/steam`
 
-`{ "id": "<game id>", "appid": 2073850 }` downloads that Steam app's cover, hero and logo for the game, removes its custom cover and background, and saves `steamAppId` in `overrides.json`. It returns `502` if Steam has no cover for that app.
+`{ "id": "<game id>", "appid": 2073850 }` downloads that Steam app's cover, hero and logo for the game, removes its custom cover, background and logo, and saves `steamAppId` in `overrides.json`. It returns `502` if Steam has no cover for that app.
 
 ### `POST /api/covers/fetch`
 

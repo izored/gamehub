@@ -94,7 +94,7 @@ Every script takes an optional `-Root <folder>`, the program folder, which defau
 
 | Command | What it does |
 |---|---|
-| `conhost --headless powershell -NoProfile -ExecutionPolicy Bypass -File .\open-hub.ps1` | Open the hub without a console window. Starts the server if needed. This is what the Desktop and Start menu shortcuts run. |
+| `conhost --headless powershell -NoProfile -ExecutionPolicy Bypass -File .\open-hub.ps1` | Open the hub without a console window. Starts the server if needed. If the hub is already open, it brings that window to the front instead of opening another. This is what the Desktop and Start menu shortcuts run. |
 | `conhost --headless powershell -NoProfile -ExecutionPolicy Bypass -File .\server.ps1` | Start only the server, hidden. This is what the Startup shortcut runs. |
 | `wscript gamehub.vbs` / `wscript gamehub.vbs server` | The same two, for Windows 10 versions older than 2004. |
 | `powershell -NoProfile -ExecutionPolicy Bypass -File .\open-hub.ps1` | Open the hub, with a console window. |

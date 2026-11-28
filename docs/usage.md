@@ -43,6 +43,8 @@ The prompt tells the assistant which drives it must never open, which folders ar
 
 ## The home page
 
+Game Hub opens in one window. Click its Desktop or Start menu shortcut again and that window comes back to the front, even when it was minimized. A second one never opens.
+
 From top to bottom:
 
 | Section | What it shows |
@@ -62,7 +64,7 @@ Rows scroll sideways. Use the arrows at the row's edges, a trackpad, or Shift + 
 
 ## Game cards
 
-Most rows use 2:3 portrait covers. Favorites use 16:9 cards: the wide background art with the game's logo on top.
+Most rows use 2:3 portrait covers. Favorites use 16:9 cards: the wide background art with the game's logo on top. When you uploaded the background and the game has no logo, the card shows the game's name instead.
 
 Hover a card (or focus it with `Tab`) to show:
 
@@ -168,8 +170,9 @@ Click the **pen** on a card, or on the billboard.
 |---|---|
 | **Search Steam artwork** | Searches the Steam store, prefilled with the game's name. Click a result to download its cover, background and logo. This replaces any custom images. The choice is remembered (`steamAppId`), so later scans keep it. |
 | **Upload cover…** | Uses your own portrait image (JPEG, PNG or WebP, up to 25 MB). You can also drop an image file onto the cover preview. |
-| **Upload background…** | Uses your own wide image. It's used by the billboard and the 16:9 Favorites card. |
-| **Remove custom cover / background** | Goes back to the downloaded artwork. |
+| **Upload background…** | Uses your own wide image. It's used by the billboard and the 16:9 Favorites card. If the game has no logo, its Favorites card shows the game's name on your image instead. |
+| **Upload logo…** | Uses your own title logo, laid over the background on the billboard and the Favorites card. It must be a PNG or WebP with a transparent background. Useful when no store has one, as for Fortnite. |
+| **Remove custom cover / background / logo** | Goes back to the downloaded artwork. |
 
 Custom images always win over downloaded ones. See [Artwork](artwork.md).
 

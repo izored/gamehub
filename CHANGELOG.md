@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### 🐛 Fixed
+
+- 🪟 **One Game Hub window.** Clicking the Desktop or Start menu shortcut while Game Hub is open brings that window back to the front, even when it was minimized, instead of opening another one.
+
+- 🏷️ **No more nameless Favorites cards.** A background you uploaded may have no title in it. If the game has no logo either, its Favorites card now shows the game's name, and the upload message says how to add a logo. This happened to Fortnite: it isn't on Steam, and neither Epic's catalog nor the Microsoft Store has a logo for it.
+
+### ✨ Added
+
+- 🖋️ **Upload logo…** in the pen menu: your own title logo (a transparent PNG or WebP) on the billboard and the Favorites card, for games no store has a logo for. **Remove custom logo** goes back. Picking Steam artwork now replaces a custom logo too, like the other custom images.
+
+### 🔄 Changed
+
+- 🖼️ **New home screenshot** in the README.
+
 ## [1.1.0] - 2026-11-24
 
 ![Game Hub: the home page, with a featured game on the billboard and the Favorites row](https://raw.githubusercontent.com/izored/gamehub/main/docs/images/home.jpg)

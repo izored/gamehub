@@ -281,7 +281,10 @@ function posterArt(g, forceGen) {
 }
 
 // 16:9 art for the Favorites row: wide background (hero) with the game's logo on top; Steam's wide
-// header already carries the title, so it gets no logo; nothing wide -> generated tile
+// header already carries the title, so it gets no logo; nothing wide -> generated tile.
+// A background you uploaded may have no title in it: without a logo, the card then shows the
+// game's name, so it never ends up nameless (downloaded backgrounds without a logo, such as
+// Epic's, usually have the title painted in).
 function wideArt(g, forceGen) {
   const hero = !forceGen && artUrl(g, 'hero');
   const bg = hero || (!forceGen && artUrl(g, 'header'));
@@ -289,7 +292,9 @@ function wideArt(g, forceGen) {
   const box = h('div', { class: 'poster-art' });
   box.append(h('img', { class: 'cov', src: bg, alt: '', loading: 'lazy', draggable: 'false', onerror: () => box.replaceWith(wideArt(g, true)) }));
   const logo = hero && artUrl(g, 'logo');
-  if (logo) box.append(h('img', { class: 'wide-logo', src: logo, alt: '', draggable: 'false', onerror: (e) => e.target.remove() }));
+  const name = () => h('div', { class: 'wide-name' }, g.name);
+  if (logo) box.append(h('img', { class: 'wide-logo', src: logo, alt: '', draggable: 'false', onerror: (e) => (hasCustom(g, 'hero') ? e.target.replaceWith(name()) : e.target.remove()) }));
+  else if (hero && hasCustom(g, 'hero')) box.append(name());
   return box;
 }
 
@@ -1150,6 +1155,7 @@ function refreshEditArt() {
   $('#edit-drop').replaceChildren(posterArt(g), h('div', { class: 'drop-hint' }, t('edit.dropImage')));
   $('#edit-reset-cover').hidden = !hasCustom(g, 'cover');
   $('#edit-reset-hero').hidden = !hasCustom(g, 'hero');
+  $('#edit-reset-logo').hidden = !hasCustom(g, 'logo');
 }
 async function afterArtChange(msg) { S.bust = Date.now(); await load(); refreshEditArt(); toast(msg); }
 
@@ -1157,10 +1163,14 @@ async function uploadArt(file, kind) {
   const g = editing();
   if (!g || !file) return;
   if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { toast(t('err.imageType'), 'error'); return; }
+  if (kind === 'logo' && !/^image\/(png|webp)$/.test(file.type)) { toast(t('err.logoType'), 'error'); return; }
   if (file.size > 25 * 1024 * 1024) { toast(t('err.imageSize'), 'error'); return; }
+  // a new background on a game with no logo: say that its card shows the name, and how to get a logo
+  const msg = kind === 'cover' ? t('toast.coverUpdated') : kind === 'logo' ? t('toast.logoUpdated')
+    : artUrl(g, 'logo') ? t('toast.heroUpdated') : t('toast.heroNoLogo');
   try {
     await api.post(`/api/cover/upload?id=${encodeURIComponent(g.id)}&kind=${kind}`, null, file);
-    await afterArtChange(kind === 'cover' ? t('toast.coverUpdated') : t('toast.heroUpdated'));
+    await afterArtChange(msg);
   } catch (e) { toast(t('toast.uploadFailed', { msg: errText(e) }), 'error'); }
 }
 let uploadKind = 'cover';
@@ -1273,9 +1283,11 @@ $('#edit-browse').addEventListener('click', async () => {
 $('#edit-exe').addEventListener('input', () => { const g = editing(); setLaunchHint(g, $('#edit-exe').value.trim() !== (g.exe || '')); });
 $('#edit-upload').addEventListener('click', () => chooseImage('cover'));
 $('#edit-upload-hero').addEventListener('click', () => chooseImage('hero'));
+$('#edit-upload-logo').addEventListener('click', () => chooseImage('logo'));
 $('#file').addEventListener('change', (e) => uploadArt(e.target.files[0], uploadKind));
 $('#edit-reset-cover').addEventListener('click', async () => { await api.post('/api/cover/reset', { id: S.editId, kind: 'cover' }); await afterArtChange(t('toast.coverRemoved')); });
 $('#edit-reset-hero').addEventListener('click', async () => { await api.post('/api/cover/reset', { id: S.editId, kind: 'hero' }); await afterArtChange(t('toast.heroRemoved')); });
+$('#edit-reset-logo').addEventListener('click', async () => { await api.post('/api/cover/reset', { id: S.editId, kind: 'logo' }); await afterArtChange(t('toast.logoRemoved')); });
 $('#edit-steam').addEventListener('click', () => {
   const p = $('#steam-pick');
   p.hidden = !p.hidden;
