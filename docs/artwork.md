@@ -27,6 +27,13 @@ On Favorites cards:
 - Steam's wide *header* image, which already contains the title, is used as a fallback;
 - a background you uploaded on a game with no logo gets the game's name as text, because your image may have no title in it. Downloaded backgrounds without a logo, such as Epic's, usually have the title painted in, so they get no text.
 
+Logos come in every shape (long, short, square, tall) and with very different empty margins: Steam's sit on a 640×360 canvas, while one you upload is often cropped tight. So the page measures each logo once, finding the box around its visible pixels, and then:
+
+- crops it to that box, so the visible logo itself is pinned to the same left and bottom edge;
+- sizes it for **equal area** rather than to fill a fixed box. A long, thin logo gets wider and a square one taller, so they all look about the same weight, within limits: on a Favorites card, at most 46% of its width and 30% of its height; on the billboard, at most 440 × 170 pixels.
+
+This uses the browser's `object-view-box`, which Chrome and Edge (the app window) support. Other browsers show each logo as it is.
+
 Some games have no logo anywhere Game Hub looks. Fortnite, for example, isn't on Steam, Epic's catalog has no logo image for it, and the Microsoft Store only has square tiles. Upload one with the pen › **Upload logo…**.
 
 ## Automatic download

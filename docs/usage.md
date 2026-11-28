@@ -49,7 +49,7 @@ From top to bottom:
 
 | Section | What it shows |
 |---|---|
-| **Billboard** | One game at a time on its wide background art. It starts on a featured game: the newest install from the last `newDays` days (default 14), otherwise your most recently played game, otherwise the first game. Then, while nothing is picked, it moves through the Game Hub banner and every game in your library, in a new shuffled order each round, one every 2 seconds (*From your library*). Games without wide background art appear on a blurred version of their cover or icon. It holds still while the pointer or controller focus is on the billboard, so **Play** never changes under you, and while a dialog is open, the page is scrolled down or hidden, or Windows is set to reduce animations. With no games yet, it shows the Game Hub banner. Point at a favorite, or move to it with the controller, and the billboard switches to that game (*From your favorites*): its art, logo, launcher, size, last played and play time. It keeps showing it after you move away, so the billboard's **Play** plays the game you were looking at. It has **Play**, **Open folder** and the pen (edit). |
+| **Billboard** | One game at a time on its wide background art. It starts on a random game, a different one each time you open Game Hub. Then, while nothing is picked, it moves through the Game Hub banner and every game in your library, in a new shuffled order each round, one every 2 seconds (*From your library*). Games without wide background art appear on a blurred version of their cover or icon. It holds still while the pointer or controller focus is on the billboard, so **Play** never changes under you, and while a dialog is open, the page is scrolled down or hidden, or Windows is set to reduce animations. With no games yet, it shows the Game Hub banner. Point at a favorite, or move to it with the controller, and the billboard switches to that game (*From your favorites*): its art, logo, launcher, size, last played and play time. It keeps showing it after you move away, so the billboard's **Play** plays the game you were looking at. It has **Play**, **Open folder** and the pen (edit). |
 | **Favorites** | Games you starred, on large 16:9 cards, in the order you starred them. Hidden while you have no favorites. |
 | **Continue playing** | Up to 15 games, most recently played first. "Played" means launched from the hub, a recorded [play session](#play-time), or the last-played date Steam records. |
 | **Most played** | Up to 15 games with the most [play time](#play-time). |
@@ -60,7 +60,7 @@ From top to bottom:
 
 The footer shows the game count, when the last scan ran, and which drives are excluded.
 
-Rows scroll sideways. Use the arrows at the row's edges, a trackpad, or Shift + mouse wheel.
+Rows scroll sideways. Rest the mouse on the arrow at a row's left or right edge and the row scrolls by itself, faster the closer you go to the window's edge, until its end. You can also click an arrow to jump a page, or use a trackpad or Shift + mouse wheel.
 
 ## Game cards
 

@@ -14,10 +14,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### ✨ Added
 
+- ↔️ **Rows scroll by themselves at the edges.** Rest the mouse on a row's left or right arrow and the row glides along, faster towards the window's edge, until its end. Clicking still jumps a page.
 - 🖋️ **Upload logo…** in the pen menu: your own title logo (a transparent PNG or WebP) on the billboard and the Favorites card, for games no store has a logo for. **Remove custom logo** goes back. Picking Steam artwork now replaces a custom logo too, like the other custom images.
 
 ### 🔄 Changed
 
+- 📐 **Every logo the same size and place.** Logos are measured in the page: each one is cropped to its visible part, pinned to the same left and bottom edge, and sized for equal area, so long, square and tall logos all look about the same weight. Before, a logo with no empty margin, like an uploaded one, looked bigger and lower than Steam's.
+- 🖥️ **Rows reach the edge on wide screens.** Cards stopped growing at a 2000-pixel-wide window, so on a 2560-pixel screen a row of a few games ended well short of the right edge. Beyond 2000 pixels, cards now keep growing with the window.
+- 🎲 **The billboard opens on a random game,** a different one each time, instead of always the newest install.
 - 🖼️ **New home screenshot** in the README.
 
 ## [1.1.0] - 2026-11-24

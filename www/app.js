@@ -177,6 +177,63 @@ function artUrl(g, kind) {
   return g[kind] ? `/art/${encodeURIComponent(g[kind])}?v=${S.bust}` : null;
 }
 const hasCustom = (g, kind) => ['jpg', 'png', 'webp'].some((e) => S.covers.has(`${g.id}-${kind}.custom.${e}`));
+
+// Logos come in every shape (long, short, square, tall) and with very different empty margins:
+// Steam's sit on a 640x360 canvas, one you upload is often cropped tight. So each logo is measured
+// once, on a small canvas: the box around its visible (non-transparent) pixels. Then:
+//  - object-view-box crops it to that box, so the visible logo itself is pinned to the left and
+//    bottom edge of its spot, whatever its margins;
+//  - it is sized for equal area, not to fill a fixed box: every logo covers about the same surface,
+//    so a long thin one is wider and a square one taller, each within its spot's limits.
+// object-view-box is Chrome and Edge (the app window); other browsers show the logo as it is.
+const VIEW_BOX = !!(window.CSS && CSS.supports('object-view-box', 'inset(0%)'));
+const logoFit = new Map();   // image URL -> { box: object-view-box value ('' = nothing to crop), ar: visible width / height }, or null
+function measureLogo(img) {
+  try {
+    const w = img.naturalWidth, ht = img.naturalHeight, s = Math.min(1, 240 / Math.max(w, ht));
+    const cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(ht * s));
+    const c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, cw, ch);
+    const px = ctx.getImageData(0, 0, cw, ch).data;
+    let l = cw, r = -1, t = ch, b = -1;
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      if (px[(y * cw + x) * 4 + 3] > 24) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y; }
+    }
+    if (r < 0) return null;   // nothing visible
+    const pct = (n, of) => `${Math.max(0, (n / of) * 100).toFixed(2)}%`;
+    const crop = l > 0 || t > 0 || r < cw - 1 || b < ch - 1;
+    return { box: crop ? `inset(${pct(t, ch)} ${pct(cw - 1 - r, cw)} ${pct(ch - 1 - b, ch)} ${pct(l, cw)})` : '', ar: (r - l + 1) / (b - t + 1) };
+  } catch (e) { return null; }   // unreadable image: show it as it is
+}
+// width and height of a logo with aspect ratio ar covering `area`, kept within maxW x maxH
+function logoSize(ar, area, maxW, maxH) {
+  let w = Math.sqrt(area * ar), ht = w / ar;
+  if (w > maxW) { w = maxW; ht = w / ar; }
+  if (ht > maxH) { ht = maxH; w = ht * ar; }
+  return [w, ht];
+}
+function fitLogo(img) {
+  if (!VIEW_BOX) return;
+  const url = img.currentSrc || img.src;
+  if (!logoFit.has(url)) logoFit.set(url, measureLogo(img));
+  const m = logoFit.get(url);
+  if (!m) return;
+  if (m.box) img.style.objectViewBox = m.box;
+  if (img.classList.contains('wide-logo')) {
+    // on a Favorites card, in fractions of the card's width (its height is 9/16 of that):
+    // about 4% of the card's surface, at most 46% of its width and 30% of its height
+    const [w, ht] = logoSize(m.ar, 0.04, 0.46, 0.30 * 9 / 16);
+    img.style.width = `${(w * 100).toFixed(2)}%`;
+    img.style.height = `${(ht * 16 / 9 * 100).toFixed(2)}%`;
+  } else {
+    // on the billboard, in pixels: about 380 x 120, at most 440 wide and 170 tall (and 75% of the window)
+    const [w] = logoSize(m.ar, 46000, 440, 170);
+    img.style.width = `min(${Math.round(w)}px, 75vw)`;
+    img.style.height = 'auto';
+  }
+}
 const iconUrl = (g) => (g.icon ? `/art/${encodeURIComponent(g.icon)}?v=${S.bust}` : null);
 
 let toastTimer;
@@ -293,7 +350,7 @@ function wideArt(g, forceGen) {
   box.append(h('img', { class: 'cov', src: bg, alt: '', loading: 'lazy', draggable: 'false', onerror: () => box.replaceWith(wideArt(g, true)) }));
   const logo = hero && artUrl(g, 'logo');
   const name = () => h('div', { class: 'wide-name' }, g.name);
-  if (logo) box.append(h('img', { class: 'wide-logo', src: logo, alt: '', draggable: 'false', onerror: (e) => (hasCustom(g, 'hero') ? e.target.replaceWith(name()) : e.target.remove()) }));
+  if (logo) box.append(h('img', { class: 'wide-logo', src: logo, alt: '', draggable: 'false', onload: (e) => fitLogo(e.target), onerror: (e) => (hasCustom(g, 'hero') ? e.target.replaceWith(name()) : e.target.remove()) }));
   else if (hero && hasCustom(g, 'hero')) box.append(name());
   return box;
 }
@@ -323,6 +380,34 @@ function poster(g, wide) {
 }
 
 // key: a stable name (the controller remembers rows by it); title: what is shown
+// Rest the mouse on a row's left or right edge, where its arrows are, and the row scrolls by itself:
+// slowly at the arrow's inner side, faster towards the window's edge, until the row's end or until
+// the mouse moves away. Clicking an arrow still jumps a page. Mouse only: with a controller the
+// arrows are hidden and focus moves the row.
+function edgeScroll(rail, left, right) {
+  let dir = 0, speed = 0, pos = 0, last = 0, raf = 0;
+  const stop = () => { dir = 0; last = 0; cancelAnimationFrame(raf); raf = 0; rail.style.scrollBehavior = ''; };
+  const step = (now) => {
+    if (!dir || (dir < 0 ? left : right).disabled) { stop(); return; }
+    const dt = last ? Math.min(50, now - last) : 16;
+    last = now;
+    if (Math.abs(rail.scrollLeft - pos) > 2) pos = rail.scrollLeft;   // the wheel or a click moved it too
+    pos += dir * speed * dt / 1000;
+    rail.scrollLeft = pos;
+    raf = requestAnimationFrame(step);
+  };
+  for (const [btn, d] of [[left, -1], [right, 1]]) {
+    btn.addEventListener('mousemove', (e) => {
+      if (btn.disabled || document.documentElement.classList.contains('gp')) return;
+      const r = btn.getBoundingClientRect();
+      const out = Math.max(0, Math.min(1, d < 0 ? (r.right - e.clientX) / r.width : (e.clientX - r.left) / r.width));   // 0 inner side .. 1 window edge
+      speed = 350 + 1250 * out;   // pixels per second
+      if (dir !== d) { stop(); dir = d; pos = rail.scrollLeft; rail.style.scrollBehavior = 'auto'; raf = requestAnimationFrame(step); }
+    });
+    btn.addEventListener('mouseleave', stop);
+  }
+}
+
 function row(key, title, games, count, wide) {
   if (!games.length) return null;
   const rail = h('div', { class: 'rail', 'data-row': key }, games.map((g) => poster(g, wide)));
@@ -332,6 +417,7 @@ function row(key, title, games, count, wide) {
   const upd = () => { left.disabled = rail.scrollLeft < 8; right.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 8; };
   rail.addEventListener('scroll', upd, { passive: true });
   new ResizeObserver(upd).observe(rail); // fires once laid out and on every window resize
+  edgeScroll(rail, left, right);
   return h('section', { class: 'row' + (wide ? ' row-wide' : '') }, h('h2', { class: 'row-title' }, title, count != null && h('span', { class: 'n' }, fmtNum(count))), left, rail, right);
 }
 
@@ -341,17 +427,23 @@ const wideSrc = (g) => artUrl(g, 'hero') || artUrl(g, 'header');
 const BRAND = '@brand';   // the Game Hub banner's place in the slideshow
 const BANNER = '/brand/banner.svg';   // the banner itself (www/brand/README.md)
 
-// The featured game: the newest install, else the last played, else the first. Games with wide art
-// come first; a library with none still gets one, on a blurred version of its cover or icon.
+// The billboard's first game: a random one, picked once each time the hub opens, and never the one
+// it opened on last time. Games with wide art come first; a library with none still gets one, on a
+// blurred version of its cover or icon.
 function featured() {
   const all = library();
   const wide = all.filter(wideSrc);
   const lib = wide.length ? wide : all;
-  const fresh = lib.filter(isNew).sort(SORTS.added)[0];
-  if (fresh) return { g: fresh, why: t('home.whyNew') };
-  const rec = lib.filter(lastPlayed).sort(SORTS.recent)[0];
-  if (rec) return { g: rec, why: t('home.whyBack') };
-  return lib.length ? { g: lib[0], why: t('home.whyLibrary') } : null;
+  if (!lib.length) return null;
+  let g = S.bbStart && lib.find((x) => x.id === S.bbStart);
+  if (!g) {
+    const last = store.get('bbStart', '');
+    const pool = lib.length > 1 ? lib.filter((x) => x.id !== last) : lib;
+    g = pool[Math.floor(Math.random() * pool.length)];
+    S.bbStart = g.id;
+    store.set('bbStart', g.id);
+  }
+  return { g, why: t('home.whyLibrary') };
 }
 
 // What the billboard shows: the favorite last hovered or focused; with none picked, the slideshow's
@@ -471,7 +563,7 @@ function renderBillboard() {
   }
   const g = f.g, logo = artUrl(g, 'logo'), played = lastPlayed(g), mins = playMinutes(g);
   const title = h('h1', { class: 'bb-title' }, g.name);
-  const logoEl = logo && h('img', { class: 'bb-logo', src: logo, alt: g.name, onerror: (e) => e.target.replaceWith(title) });
+  const logoEl = logo && h('img', { class: 'bb-logo', src: logo, alt: g.name, onload: (e) => fitLogo(e.target), onerror: (e) => e.target.replaceWith(title) });
   billboardBg(bb, g);
   const old = bb.querySelector('.bb-content');
   const content = h('div', { class: 'bb-content' + (bb.dataset.id !== g.id ? ' swap' : '') },

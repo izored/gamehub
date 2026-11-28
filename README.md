@@ -29,7 +29,7 @@ Games end up everywhere. Some come from Steam, some from Epic or the EA app. Oth
   - Through its launcher: `steam://`, the Epic launcher, `uplay://`, `battlenet://`, `amazon-games://`, the Riot Client, the Xbox app.
   - Directly from the executable for EA, standalone and unregistered games.
 - **Netflix-style home page**
-  - A featured billboard and a Favorites row of 16:9 cards. Point at a favorite and the billboard switches to it.
+  - A billboard that opens on a random game, and a Favorites row of 16:9 cards. Point at a favorite and the billboard switches to it.
   - Continue playing, Most played, Recently added, and one row per launcher, ordered by how many games you have there.
 - **Play time.** Hours played on every card, Steam's own history imported, and sorting by most played, recently played, recently added, size or name.
 - **Official artwork** from Steam, Epic and the Microsoft Store. You can also search Steam, upload your own image, or drop one onto the cover.
