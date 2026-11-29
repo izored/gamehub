@@ -335,8 +335,9 @@
     </form>
   </dialog>
 
-  <!-- after playing: how did the controller work? -->
-  <dialog class="modal narrow" id="pad-ask" aria-labelledby="pad-ask-title">
+  <!-- after playing: how did the controller work? A card in the bottom-right corner (dialog.show(),
+       not showModal): the hub stays usable behind it -->
+  <dialog class="ask-card" id="pad-ask" aria-labelledby="pad-ask-title">
     <form method="dialog" class="modal-body single">
       <h2 id="pad-ask-title">How did your controller work?</h2>
       <div id="pad-ask-q">

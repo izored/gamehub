@@ -81,7 +81,7 @@ A white **NEW** tab marks games installed in the last `newDays` days. While a ga
 After you launch a game, Game Hub gets out of the way and comes back when you're done:
 
 1. **The game gets the keyboard, mouse and controller.** As soon as the game opens its window, Game Hub minimizes itself. Windows then hands control to the game straight away, so you don't have to click into it first. Through a launcher this can take a moment: Steam or Epic start first, then the game.
-2. **Game Hub comes back when you quit.** A few seconds after the game has fully closed, Game Hub is restored and brought to the front. You can pick the next game, with the mouse or the controller.
+2. **Game Hub comes back when you quit.** A few seconds after the game has fully closed, Game Hub is restored and brought to the front. You can pick the next game, with the mouse or the controller. It never jumps in front of a game you're still playing: if another game is still open, or a full-screen program is in front, Game Hub stays minimized until that game closes too.
 
 Both steps can be turned off in **Settings › While you play**, or with `minimizeOnLaunch` and `restoreAfterGame` in [`config.json`](configuration.md#configjson). Either way, Game Hub keeps watching the game until it closes, to record its [play time](#play-time).
 

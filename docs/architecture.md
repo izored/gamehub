@@ -125,7 +125,11 @@ A web page can't minimize or focus its own window, so this part runs outside the
    - **What it does:** it minimizes the Game Hub window, and Windows then activates the next window, which is the game. The watcher also asks Windows to bring the game to the front.
    - **Late windows:** a game window that opens after the 90-second fallback is brought to the front once, when it appears.
 3. **Wait for the quit.** The game counts as closed after three checks in a row, two seconds apart, find none of its processes. That way, a game that restarts itself or hands over from its own launcher isn't mistaken for a quit.
-4. **Come back.** It restores the Game Hub window and brings it to the front.
+4. **Come back.** It restores the Game Hub window and brings it to the front, unless you're still playing:
+   - another game of the library has a window open that isn't minimized (this game too, if it was started again), or
+   - Windows reports a full-screen program in front (`SHQueryUserNotificationState`, the check that holds back notifications).
+
+   Game Hub then stays minimized, and the log says *Game Hub left minimized*. If that other game was started from Game Hub, its own watcher brings Game Hub back when it closes.
 5. **Record the session.** It appends the session (from the first game process to the last) to `data\sessions.jsonl`, unless it was shorter than a minute. It also remembers the game's main window title in `data\game-windows.json`, for the DS4Windows title rules.
 
 While it watches a game, the watcher holds a second mutex, `Local\GameHubSession-<id>`. The outside-launch tracker takes the same one, so a session is recorded once, by whichever got there first.

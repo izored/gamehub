@@ -1,6 +1,6 @@
 # Shared window and process helpers (a small C# class), used by open-hub.ps1, watch-game.ps1,
-# track-games.ps1 and controller-helper.ps1. Reads window titles and executable paths only; it
-# never opens, reads or stops another process.
+# track-games.ps1 and controller-helper.ps1. Reads window titles and executable paths only, plus
+# Windows' yes/no "a full-screen program is in front"; it never opens, reads or stops another process.
 
 if (-not ('GameHubWindows' -as [type])) {
   Add-Type -TypeDefinition @'
@@ -30,6 +30,15 @@ public static class GameHubWindows {
   [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
   [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
   [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr process, int flags, StringBuilder path, ref int size);
+  [DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int state);
+
+  // True when a full-screen program is in front: Windows' own check, the one that holds back
+  // notifications (2 = a full-screen program, 3 = a full-screen Direct3D game, 4 = presentation mode).
+  public static bool FullScreenInFront() {
+    int state;
+    if (SHQueryUserNotificationState(out state) != 0) return false;
+    return state == 2 || state == 3 || state == 4;
+  }
 
   // Full path of a process's executable. Asks only for "query limited information" (0x1000),
   // which Windows grants even for games protected by anti-cheat.

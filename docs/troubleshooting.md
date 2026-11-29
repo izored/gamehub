@@ -77,6 +77,7 @@ Check `logs\watch.log` first. Each launch writes a few lines there.
 - ***game in front: False*.** Game Hub minimized, but Windows kept another window in front. Click the game once.
 - ***boot screen … waiting for the game window*.** Normal: the game showed a small splash or anti-cheat screen first, and Game Hub waited for the real window. *no game window after 90 seconds* means the game took longer than that. Game Hub then minimized anyway, and *opened late* shows when the game's window was brought to the front.
 - **Game Hub comes back too late, or not at all.** It waits until every program inside the game's folder has closed. A game whose own launcher stays open in the background counts as running until that launcher closes too.
+- ***Game Hub left minimized, … still has a window open*** or ***… a full-screen program is in front*.** On purpose: you were still in another game when this one closed, so Game Hub didn't jump in front of it. It comes back when that game closes, if you started it from Game Hub. Otherwise, open Game Hub from its shortcut or the taskbar. The `-List` command above also shows whether Game Hub would come back right now.
 
 ## The controller does nothing
 

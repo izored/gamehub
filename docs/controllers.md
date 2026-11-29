@@ -97,7 +97,7 @@ A game must see your controller once. **Settings › Controllers** suggests, for
 
 **Where the answers come from,** most trusted first:
 
-1. **You.** After you play a game started from Game Hub whose suggestion is unsure, Game Hub asks once how the controller worked. **Tell Game Hub**, next to any game, does the same at any time: *it works with DS4Windows off*, *it works only with DS4Windows on*, or *buttons press twice with DS4Windows on*. Your answer always wins. **Forget my answer** removes it.
+1. **You.** After you play a game started from Game Hub whose suggestion is unsure, Game Hub asks once how the controller worked, in a small card in the bottom-right corner. The rest of Game Hub keeps working behind it, and *Not now*, Escape or B closes it. **Tell Game Hub**, next to any game, does the same at any time: *it works with DS4Windows off*, *it works only with DS4Windows on*, or *buttons press twice with DS4Windows on*. Your answer always wins. **Forget my answer** removes it.
 2. **PCGamingWiki,** a community wiki that records, for each PC game, whether PlayStation controllers work, which models, and over USB or Bluetooth.
 3. **Steam's store,** whose *DualShock / DualSense Controller Support* labels are set by the publishers.
 4. **The game folder.** Sony's own controller library (`libScePad.dll`) means the game reads PlayStation controllers itself.

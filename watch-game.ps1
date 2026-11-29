@@ -11,7 +11,9 @@
        then minimizes the Game Hub app window (-Minimize), so Windows hands the keyboard, mouse
        and controller to the game, and asks Windows to put the game in front;
     3. waits until every process of the game has exited, then restores Game Hub and brings it to
-       the front (-Restore);
+       the front (-Restore), unless you are still playing: another game of the library has a
+       window open, or a full-screen program is in front. Game Hub then stays minimized, and the
+       watcher of that other game brings it back when that game closes;
     4. records the play session (start to end) in data\sessions.jsonl, and remembers the game's
        main window (program and title) in data\game-windows.json for DS4Windows rules.
   "The Game Hub window" is the Chrome or Edge app window titled exactly "Game Hub", which the
@@ -19,7 +21,8 @@
   only minimizes and restores that window: it never starts, stops or reads another process, and
   learns nothing about a process except the path of its executable.
 
-  -List prints the Game Hub windows it can see and the current foreground window, then exits:
+  -List prints the Game Hub windows it can see, the current foreground window, and whether Game Hub
+  would come back if a game closed now, then exits:
       powershell -NoProfile -ExecutionPolicy Bypass -File .\watch-game.ps1 -List
 #>
 param(
@@ -52,6 +55,20 @@ function Get-GameWindows($procIds) {
 }
 function Format-Title([string]$t) { return ($t -replace '[\p{Cc}\p{Cf}]', '').Trim() }   # some games hide zero-width characters in their title
 
+# why Game Hub must not come back yet, or $null: a game of the library (this one too, started
+# again) has a window open that isn't minimized, or a full-screen program is in front
+function Get-StillPlaying($games) {
+  $dirs = @($games | Where-Object { $_.installDir } | ForEach-Object { @{ id = [string]$_.id; prefix = ([string]$_.installDir).TrimEnd('\') + '\' } })
+  foreach ($w in [GameHubWindows]::TopWindows()) {
+    if ($w.Minimized -or $w.Width -lt 200 -or $w.Height -lt 150) { continue }   # tiny helper windows don't count
+    $p = [GameHubWindows]::ProcessPath($w.Pid)
+    if (-not $p) { continue }
+    foreach ($g in $dirs) { if ($p.StartsWith($g.prefix, [StringComparison]::OrdinalIgnoreCase)) { return "$($g.id) still has a window open" } }
+  }
+  if ([GameHubWindows]::FullScreenInFront()) { return 'a full-screen program is in front' }
+  return $null
+}
+
 if ($List) {
   $hubs = Get-HubWindows
   if ($hubs.Count) {
@@ -62,6 +79,10 @@ if ($List) {
   $fg = [GameHubWindows]::GetForegroundWindow()
   $f = [GameHubWindows]::TopWindows() | Where-Object { $_.Handle -eq $fg } | Select-Object -First 1
   'Window in front: ' + $(if ($f) { '"{0}" ({1})' -f (Format-Title $f.Title), (Get-ExeName $f.Pid) } else { 'none' })
+  $gamesFile = Join-Path $Data 'data\games.json'
+  $games = if (Test-Path $gamesFile) { ([IO.File]::ReadAllText($gamesFile) | ConvertFrom-Json).games } else { @() }
+  $busy = Get-StillPlaying $games
+  'If a game closed now: ' + $(if ($busy) { "Game Hub would stay minimized ($busy)" } else { 'Game Hub would come back' })
   exit 0
 }
 
@@ -146,8 +167,10 @@ if ($session) {
   try { $session.ReleaseMutex() } catch { }
 }
 
-# 5. bring Game Hub back
-if ($Restore) {
+# 5. bring Game Hub back, but never in front of a game you are still playing
+$busy = if ($Restore) { Get-StillPlaying $catalog.games } else { $null }
+if ($busy) { Write-Log "${GameId}: Game Hub left minimized, $busy" }
+elseif ($Restore) {
   $hubs = Get-HubWindows
   foreach ($w in $hubs) {
     if ($w.Minimized) { [void][GameHubWindows]::ShowWindowAsync($w.Handle, $SW_RESTORE) }
