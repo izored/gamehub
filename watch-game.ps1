@@ -9,7 +9,9 @@
        a smaller one counts after it has been the game's only window for 30 seconds, and a game
        with no window at all after 90 seconds gets the hub minimized anyway;
        then minimizes the Game Hub app window (-Minimize), so Windows hands the keyboard, mouse
-       and controller to the game, and asks Windows to put the game in front;
+       and controller to the game, and asks Windows to put the game in front. A game that closes
+       again before its window opens (it failed to start, or handed over to a program outside its
+       folder) leaves Game Hub where it was: not minimized, not brought back later;
     3. waits until every process of the game has exited, then restores Game Hub and brings it to
        the front (-Restore), unless you are still playing: another game of the library has a
        window open, or a full-screen program is in front. Game Hub then stays minimized, and the
@@ -100,11 +102,12 @@ if (-not $game -or -not $game.installDir -or -not (Test-Path -LiteralPath $game.
 $dir = [string]$game.installDir
 
 # 1. wait for the game to start, then for its main window (see the header for the boot-screen rule)
-$begin = Get-Date; $seen = $null; $win = $null; $small = @{}
+$begin = Get-Date; $seen = $null; $lastAlive = $null; $win = $null; $small = @{}
 while (((Get-Date) - $begin).TotalSeconds -lt $StartTimeout) {
   $pids = Get-GamePids $dir
   if ($pids.Count) {
     $now = Get-Date
+    $lastAlive = $now
     if (-not $seen) { $seen = $now; Write-Log "${GameId}: running ($((@($pids) | ForEach-Object { Get-ExeName $_ }) -join ', '))" }
     $wins = Get-GameWindows $pids
     $win = $wins | Where-Object { $_.Width -ge $BigW -and $_.Height -ge $BigH } | Select-Object -First 1
@@ -123,9 +126,14 @@ while (((Get-Date) - $begin).TotalSeconds -lt $StartTimeout) {
 }
 if (-not $seen) { Write-Log "${GameId}: did not start within $StartTimeout seconds, stopped watching"; exit 0 }
 if ($win) { Save-GameWindow $Data $GameId ([GameHubWindows]::ProcessPath($win.Pid)) $win.Title }
+# the wait ended with none of the game's programs running: it closed again before its window
+# opened. Game Hub is left where it was, and only the time the game really ran counts (before, the
+# whole -StartTimeout wait was counted as play time and Game Hub came back 5 minutes later).
+$quitEarly = -not $pids.Count
+if ($quitEarly) { Write-Log "${GameId}: closed again before its window opened; Game Hub left as it was" }
 
 # 2. step aside: minimizing the active hub window makes Windows activate the next window, the game
-if ($Minimize) {
+if ($Minimize -and -not $quitEarly) {
   $n = 0
   foreach ($w in Get-HubWindows) { if (-not $w.Minimized) { [void][GameHubWindows]::ShowWindowAsync($w.Handle, $SW_MINIMIZE); $n++ } }
   if ($win) { Start-Sleep -Milliseconds 400; [void][GameHubWindows]::SetForegroundWindow($win.Handle) }
@@ -138,9 +146,8 @@ if ($Minimize) {
 # 3. wait until every process of the game has exited (three checks in a row, so a game that
 #    restarts itself or hands over from its own launcher is not mistaken for a quit). A game
 #    window that only opens after the 90-second fallback is still brought to the front once.
-$late = if ($Minimize -and -not $win) { Get-Date } else { $null }
-$lastAlive = Get-Date
-$gone = 0
+$late = if ($Minimize -and -not $win -and -not $quitEarly) { Get-Date } else { $null }
+$gone = 0   # $lastAlive: the last time step 1 saw the game running
 while ($gone -lt 3) {
   Start-Sleep -Seconds 2
   $pids = Get-GamePids $dir
@@ -167,17 +174,20 @@ if ($session) {
   try { $session.ReleaseMutex() } catch { }
 }
 
-# 5. bring Game Hub back, but never in front of a game you are still playing
-$busy = if ($Restore) { Get-StillPlaying $catalog.games } else { $null }
-if ($busy) { Write-Log "${GameId}: Game Hub left minimized, $busy" }
-elseif ($Restore) {
-  $hubs = Get-HubWindows
-  foreach ($w in $hubs) {
-    if ($w.Minimized) { [void][GameHubWindows]::ShowWindowAsync($w.Handle, $SW_RESTORE) }
-    Start-Sleep -Milliseconds 200
-    [void][GameHubWindows]::SetForegroundWindow($w.Handle)
+# 5. bring Game Hub back, but never in front of a game you are still playing (and not at all when
+#    the game closed before its window opened: Game Hub was never moved aside then)
+if ($Restore -and -not $quitEarly) {
+  $busy = Get-StillPlaying $catalog.games
+  if ($busy) { Write-Log "${GameId}: Game Hub left minimized, $busy" }
+  else {
+    $hubs = Get-HubWindows
+    foreach ($w in $hubs) {
+      if ($w.Minimized) { [void][GameHubWindows]::ShowWindowAsync($w.Handle, $SW_RESTORE) }
+      Start-Sleep -Milliseconds 200
+      [void][GameHubWindows]::SetForegroundWindow($w.Handle)
+    }
+    Start-Sleep -Milliseconds 300
+    $fg = [GameHubWindows]::GetForegroundWindow()
+    Write-Log ("${GameId}: Game Hub " + $(if (-not $hubs.Count) { 'window not open, nothing to restore' } elseif (@($hubs | Where-Object { $_.Handle -eq $fg }).Count) { 'restored and in front' } else { 'restored (Windows kept another window in front)' }))
   }
-  Start-Sleep -Milliseconds 300
-  $fg = [GameHubWindows]::GetForegroundWindow()
-  Write-Log ("${GameId}: Game Hub " + $(if (-not $hubs.Count) { 'window not open, nothing to restore' } elseif (@($hubs | Where-Object { $_.Handle -eq $fg }).Count) { 'restored and in front' } else { 'restored (Windows kept another window in front)' }))
 }
