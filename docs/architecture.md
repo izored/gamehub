@@ -124,6 +124,7 @@ A web page can't minimize or focus its own window, so this part runs outside the
    - **When it acts:** as soon as a game process has a window of at least 960×540. A smaller window counts once it has been the game's only window for 30 seconds. With no game window after 90 seconds, it acts anyway.
    - **What it does:** it minimizes the Game Hub window, and Windows then activates the next window, which is the game. The watcher also asks Windows to bring the game to the front.
    - **Late windows:** a game window that opens after the 90-second fallback is brought to the front once, when it appears.
+   - **Closed before its window opened:** if none of the game's programs are running when the wait ends (the game failed to start, or handed over to a program outside its folder), Game Hub is left where it was: not minimized now, not brought back later. Only the time the game really ran counts towards play time.
 3. **Wait for the quit.** The game counts as closed after three checks in a row, two seconds apart, find none of its processes. That way, a game that restarts itself or hands over from its own launcher isn't mistaken for a quit.
 4. **Come back.** It restores the Game Hub window and brings it to the front, unless you're still playing:
    - another game of the library has a window open that isn't minimized (this game too, if it was started again), or
