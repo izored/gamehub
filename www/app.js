@@ -472,7 +472,7 @@ function slideshowOn() {
   const bb = $('#billboard');
   if (!S.catalog || bb.hidden || currentView() !== 'home' || document.hidden || reduceMotion.matches) return false;
   if (S.bbPick && S.favs.has(S.bbPick)) return false;
-  if (document.querySelector('dialog[open]') || bb.contains(document.activeElement)) return false;
+  if (document.querySelector('dialog:modal') || bb.contains(document.activeElement)) return false;
   if (!document.documentElement.classList.contains('gp') && bb.matches(':hover')) return false;   // with a controller, focus decides
   return bb.getBoundingClientRect().bottom > 120;
 }
@@ -941,7 +941,12 @@ function openPadAsk(g, tell) {
   $('#pad-ask-title').textContent = t(tell ? 'ask.tellTitle' : 'ask.title', { name: g.name });
   $('#pad-ask-q').hidden = false; $('#pad-ask-btns').hidden = tell; $('#pad-tell-btns').hidden = !tell; $('#pad-ask-skip').hidden = tell;
   $('#pad-ask-offer').hidden = true; $('#pad-ask-apply').hidden = true;
-  $('#pad-ask').showModal();
+  // a card in the corner, not a modal: the hub stays usable, and focus starts on the first answer
+  // so a controller can answer at once (B, Escape or "Not now" closes it)
+  const d = $('#pad-ask');
+  if (!d.open) d.show();
+  const first = d.querySelector(tell ? '#pad-tell-btns .btn' : '#pad-ask-btns .btn');
+  if (first) first.focus({ preventScroll: true });
 }
 async function answerPad(answer, rule) {
   const g = library().find((x) => x.id === S.askId);
@@ -1154,6 +1159,7 @@ async function launch(g, el) {
   if (el) { el.classList.add('launching'); setTimeout(() => el.classList.remove('launching'), 4500); }
   try {
     const r = await api.post('/api/launch', { id: g.id });
+    if ($('#pad-ask').open) $('#pad-ask').close();   // an unanswered question counts as "Not now"
     S.launches[g.id] = r.launchedAt;
     S.askAfter = { id: g.id, at: Date.now() };
     toast(t('toast.launching', { name: g.name }));
@@ -1345,7 +1351,7 @@ q.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { q.value = ''; S.q = ''; q.blur(); render(); }
 });
 document.addEventListener('keydown', (e) => {
-  if (document.querySelector('dialog[open]') || S.setup) return;
+  if (document.querySelector('dialog:modal') || S.setup) return;
   if ((e.key === '/' || (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey))) && document.activeElement !== q) { e.preventDefault(); q.focus(); q.select(); }
 });
 window.addEventListener('scroll', updateNav, { passive: true });
@@ -1515,6 +1521,8 @@ $('#btn-ds4-suggest').addEventListener('click', () => {
   toast(n ? tn('ds4.usedSuggestions', n) : t('ds4.noSuggestions'));
 });
 for (const b of document.querySelectorAll('#pad-ask [data-answer]')) b.addEventListener('click', () => answerPad(b.dataset.answer, b.dataset.rule));
+// the card isn't modal, so the browser doesn't close it on Escape by itself
+$('#pad-ask').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); $('#pad-ask').close(); } });
 $('#pad-ask-apply').addEventListener('click', async () => {
   const g = library().find((x) => x.id === S.askId);
   const mode = S.askOffer;
@@ -1530,7 +1538,7 @@ $('#pad-ask-apply').addEventListener('click', async () => {
 
 // back from a game: refresh play time and "last played" (and the library if a scan ran meanwhile)
 window.addEventListener('focus', () => {
-  if (S.locked || S.setup || !S.catalog || document.querySelector('dialog[open]')) return;
+  if (S.locked || S.setup || !S.catalog || document.querySelector('dialog:modal')) return;
   api.get('/api/status').then(async (st) => {
     if (!st.scanning && (S.askAfter || st.generatedAt !== S.catalog.generatedAt || Date.now() - S.loadedAt > 30000)) await load();
     askAfterPlay();

@@ -50,7 +50,10 @@
   let memory = null, style = 'xbox', warnedLayout = false, hintsFor = null, stickScrolled = false;
   let kb = null;
 
-  const dialog = () => document.querySelector('dialog[open]');
+  // a modal dialog, or the corner card (the controller question) while focus is in it: the D-pad
+  // stays inside and B closes it. With focus elsewhere, the card is left out of navigation.
+  const dialog = () => document.querySelector('dialog:modal') || document.querySelector('dialog[open]:focus-within');
+  const card = () => document.querySelector('dialog[open]:not(:modal)');
   const behavior = () => (reduced.matches ? 'auto' : 'smooth');
   const hintKey = () => `${style}|${S.q}|${location.hash}|${!!dialog()}|${currentView()}|${kb ? 'kb' + kb.shift : ''}`;
 
@@ -147,6 +150,10 @@
   function wake() {
     setActive(true);
     const cur = document.activeElement;
+    // an open corner card the mouse left: the controller goes back to it first
+    const c = !dialog() && card();
+    const inCard = c && [...c.querySelectorAll(FOCUSABLE)].find((b) => !b.disabled && b.getClientRects().length);
+    if (inCard) { go(inCard); return; }
     const el = usable(cur) ? cur : (!dialog() && recall()) || home();
     if (el) go(el); else updateHints();
   }

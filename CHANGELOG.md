@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### 🐛 Fixed
 
+- 🎮 **Game Hub no longer jumps in front of the game you're playing.** With two games started from Game Hub, the first one to close brought Game Hub back over the other, even full screen, and the controller then drove Game Hub instead of the game. Now Game Hub stays minimized while another game of the library has a window open or a full-screen program is in front, and comes back when the last game closes.
 - 🪟 **One Game Hub window.** Clicking the Desktop or Start menu shortcut while Game Hub is open brings that window back to the front, even when it was minimized, instead of opening another one.
 
 - 🏷️ **No more nameless Favorites cards.** A background you uploaded may have no title in it. If the game has no logo either, its Favorites card now shows the game's name, and the upload message says how to add a logo. This happened to Fortnite: it isn't on Steam, and neither Epic's catalog nor the Microsoft Store has a logo for it.
@@ -19,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### 🔄 Changed
 
+- 💬 **The controller question is a small card in the corner.** "How did your controller work?" used to open in the middle of the screen and darken everything behind it. It now sits in the bottom-right corner, and the rest of Game Hub keeps working. A controller lands on its first answer, so one press answers. B, Escape or *Not now* closes it, and so does launching another game.
 - 📐 **Every logo the same size and place.** Logos are measured in the page: each one is cropped to its visible part, pinned to the same left and bottom edge, and sized for equal area, so long, square and tall logos all look about the same weight. Before, a logo with no empty margin, like an uploaded one, looked bigger and lower than Steam's.
 - 🖥️ **Rows reach the edge on wide screens.** Cards stopped growing at a 2000-pixel-wide window, so on a 2560-pixel screen a row of a few games ended well short of the right edge. Beyond 2000 pixels, cards now keep growing with the window.
 - 📏 **A taller billboard.** It can grow to 828 pixels instead of 720, so wide art isn't squeezed into a strip on a big screen.

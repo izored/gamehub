@@ -101,7 +101,7 @@ Every script takes an optional `-Root <folder>`, the program folder, which defau
 | `powershell -NoProfile -ExecutionPolicy Bypass -File .\server.ps1` | Run the server in the foreground. |
 | `powershell -NoProfile -ExecutionPolicy Bypass -File .\scan-games.ps1` | Rescan now. Add `-NoCovers` to skip the artwork download. |
 | `powershell -NoProfile -ExecutionPolicy Bypass -File .\fetch-covers.ps1` | Fetch missing artwork only. Add `-Force` to retry earlier misses and re-download everyone's artwork. |
-| `powershell -NoProfile -ExecutionPolicy Bypass -File .\watch-game.ps1 -List` | Show whether the Game Hub app window is found, and which window is in front. The server runs this script by itself after every launch; see [While you play](usage.md#while-you-play). |
+| `powershell -NoProfile -ExecutionPolicy Bypass -File .\watch-game.ps1 -List` | Show whether the Game Hub app window is found, which window is in front, and whether Game Hub would come back if a game closed now. The server runs this script by itself after every launch; see [While you play](usage.md#while-you-play). |
 | `powershell -NoProfile -ExecutionPolicy Bypass -File .\controller-helper.ps1 -Test` | Bring Game Hub to the front once, as the View + Menu controller shortcut does. The server starts the helper itself when `controllerSummon` is on. |
 | `powershell -NoProfile -ExecutionPolicy Bypass -File .\check-controllers.ps1` | Look up which controllers each game understands by itself, as **Settings › Controllers › Check my games** does. Add `-Force` to look up every game again. |
 | `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\check-translations.ps1` | Check the [translations](translating.md). |
