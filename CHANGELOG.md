@@ -6,12 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-29
+
+**Game Hub stays out of your way while you play.** It no longer jumps in front of a game you're still in, the controller question moved to a small card in the corner, and every logo now looks the same size.
+
+Updating from 1.1.0: your games, settings and play time live in their own data folder, so you only replace the program and restart the server. [Updating](https://github.com/izored/gamehub/blob/v1.2.0/docs/installation.md#updating) says how. Your shortcuts and `config.json` stay as they are.
+
 ### 🐛 Fixed
 
 - 🎮 **Game Hub no longer jumps in front of the game you're playing.** With two games started from Game Hub, the first one to close brought Game Hub back over the other, even full screen, and the controller then drove Game Hub instead of the game. Now Game Hub stays minimized while another game of the library has a window open or a full-screen program is in front, and comes back when the last game closes.
 - ⏱️ **No more made-up play time for a game that didn't start.** When a game's program quit within seconds, before its window opened, Game Hub still waited 5 minutes for it, then counted those 5 minutes as play time and came back to the front. Now only the seconds it really ran count, and Game Hub stays where it was.
 - 🪟 **One Game Hub window.** Clicking the Desktop or Start menu shortcut while Game Hub is open brings that window back to the front, even when it was minimized, instead of opening another one.
-
 - 🏷️ **No more nameless Favorites cards.** A background you uploaded may have no title in it. If the game has no logo either, its Favorites card now shows the game's name, and the upload message says how to add a logo. This happened to Fortnite: it isn't on Steam, and neither Epic's catalog nor the Microsoft Store has a logo for it.
 
 ### ✨ Added
@@ -230,5 +235,6 @@ First public release.
 - Executable and folder paths on excluded drives are refused before they are touched.
 - The web app never inserts game data as HTML.
 
-[Unreleased]: https://github.com/izored/gamehub/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/izored/gamehub/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/izored/gamehub/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/izored/gamehub/releases/tag/v1.1.0
