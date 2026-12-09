@@ -62,8 +62,8 @@ Some games have no logo anywhere Game Hub looks. Fortnite, for example, isn't on
 
 **3. Epic Games**
 
-- For Epic installs, it reads the catalog ids from the Epic launcher manifest or the game's own `.egstore` folder.
-- It looks them up in the Epic launcher's **local** catalog cache (`%ProgramData%\Epic\EpicGamesLauncher\Data\Catalog\catcache.bin`), which already lists the official key-art URLs.
+- For Epic installs, it reads the catalog ids from the Epic launcher's install records or the game's own `.egstore` folder.
+- It looks them up in the Epic launcher's **local** catalog cache, which already lists the official key-art URLs: `%LOCALAPPDATA%\com.epicgames.eglv2\cache\prod\catalog-cache.json` for the launcher released in December 2026, `%ProgramData%\Epic\EpicGamesLauncher\Data\Catalog\catcache.bin` for the older one.
 - It downloads:
   - *DieselGameBoxTall* as the cover;
   - *DieselGameBox* as the hero;

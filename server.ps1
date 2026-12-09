@@ -76,6 +76,7 @@ New-Item -ItemType Directory -Force -Path $artDir, $coversDir | Out-Null
 . (Join-Path $Root 'lib\shortcuts.ps1')
 . (Join-Path $Root 'lib\playtime.ps1')
 . (Join-Path $Root 'lib\lock.ps1')
+. (Join-Path $Root 'lib\epic.ps1')
 . (Join-Path $Root 'lib\setup.ps1')
 . (Join-Path $Root 'lib\ds4windows.ps1')
 . (Join-Path $Root 'lib\controllers.ps1')

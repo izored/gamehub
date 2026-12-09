@@ -23,7 +23,7 @@ How Game Hub finds the games of each launcher and how it starts them. The scanne
 Sources run in this order. **The first one to claim an install folder wins.** A folder inside an already-claimed folder is skipped, and so is a folder that contains one.
 
 1. Steam app manifests
-2. Epic launcher manifests
+2. Epic launcher install records
 3. Ubisoft Connect registry
 4. GOG Galaxy registry
 5. Battle.net (Blizzard uninstall entries)
@@ -56,11 +56,14 @@ Skipped:
 
 | | |
 |---|---|
-| Found through | `%ProgramData%\Epic\EpicGamesLauncher\Data\Manifests\*.item` |
+| Found through | `%LOCALAPPDATA%\com.epicgames.eglv2\installations.jsonl` (the launcher released in December 2026, version 0.131 and later), then `%ProgramData%\Epic\EpicGamesLauncher\Data\Manifests\*.item` (the older launcher) |
 | Launched with | `com.epicgames.launcher://apps/<namespace>%3A<catalogItemId>%3A<appName>?action=launch&silent=true` |
 | Id | `epic-<install-folder-name>` |
+| Name | The title in the launcher's local catalog cache, in the launcher's language |
 
-Incomplete installs and DLC manifests are skipped.
+DLC is skipped. So is a first download that hasn't finished: its game program isn't there yet. A game Epic is updating stays listed, because Epic finishes the update when it starts.
+
+**The December 2026 launcher.** When it replaces the older launcher, it takes over only the games the older one still had registered, and removes the older one's game list. Its default install folder is `%USERPROFILE%\Epic Games`. To re-link games that are in `C:\Program Files\Epic Games`, first set **Settings › Downloads › Game install location** to that folder, so Epic finds the game there instead of downloading a new copy.
 
 **Games the Epic launcher forgot.** If the launcher was reinstalled or lost its manifests, its games are still on disk but no longer registered. Game Hub still finds them if their folder is under a game folder or discoverable, because Epic installs contain an `.egstore` folder. These games:
 

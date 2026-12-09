@@ -58,8 +58,8 @@ function Get-LauncherRoots([string[]]$Excluded) {
     if (Test-Path $vdf) { $libs += [regex]::Matches([IO.File]::ReadAllText($vdf), '"path"\s+"([^"]+)"') | ForEach-Object { $_.Groups[1].Value.Replace('\\', '\') } }
     foreach ($l in ($libs | Sort-Object -Unique)) { if (-not (Test-OnDrives $l $Excluded)) { & $add 'Steam' (Join-Path $l 'steamapps\common') } }
   }
-  foreach ($m in @(Get-ChildItem (Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data\Manifests\*.item') -ErrorAction SilentlyContinue)) {
-    try { $j = [IO.File]::ReadAllText($m.FullName) | ConvertFrom-Json; if ($j.InstallLocation -and -not (Test-OnDrives $j.InstallLocation $Excluded)) { & $add 'Epic Games' (Split-Path $j.InstallLocation) } } catch { }
+  foreach ($e in @(Get-EpicInstalls)) {   # lib\epic.ps1
+    if (-not (Test-OnDrives $e.dir $Excluded)) { & $add 'Epic Games' (Split-Path $e.dir) }
   }
   foreach ($k in @(Get-ChildItem 'HKLM:\SOFTWARE\WOW6432Node\Ubisoft\Launcher\Installs' -ErrorAction SilentlyContinue)) {
     $d = (Get-ItemProperty $k.PSPath).InstallDir; if ($d -and -not (Test-OnDrives $d $Excluded)) { & $add 'Ubisoft' (Split-Path $d.TrimEnd('/', '\')) }

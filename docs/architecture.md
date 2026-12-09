@@ -47,7 +47,8 @@ Everything runs as the logged-in user, on `127.0.0.1`.
 ├─ check-controllers.ps1  "Check my games": what each game understands by itself (PCGamingWiki, Steam, game folder)
 ├─ lib/
 │  ├─ steam-art.ps1       Steam store search, asset lookup, image download + validation
-│  ├─ store-art.ps1       Epic local catalog cache, Microsoft Store catalog
+│  ├─ epic.ps1            Epic launcher install records and catalog cache (old and new launcher)
+│  ├─ store-art.ps1       Epic key art, Microsoft Store catalog
 │  ├─ setup.ps1           drive list, launcher folders, folder suggestions and checks (setup page)
 │  ├─ playtime.ps1        play sessions (data/sessions.jsonl), game window titles
 │  ├─ windows.ps1         window and process helpers shared by the watcher, tracker and controller helper
@@ -87,7 +88,7 @@ Not in git either: `dist/` (release zips), `DATA-MOVED.txt`, `portable.txt`, and
 A batch job that rebuilds the whole catalog each time. A typical library takes 10–60 seconds, mostly spent measuring folder sizes.
 
 1. **Drives.** List fixed disks, minus excluded letters and labels. Nothing outside this list is read.
-2. **Launcher records.** Steam manifests (plus Steam's play time from `localconfig.vdf`), Epic manifests, the Ubisoft, GOG and Rockstar registry keys, Battle.net and Amazon Games uninstall entries, the Riot Client's install list, and Xbox app packages. See [Launchers](launchers.md).
+2. **Launcher records.** Steam manifests (plus Steam's play time from `localconfig.vdf`), Epic install records, the Ubisoft, GOG and Rockstar registry keys, Battle.net and Amazon Games uninstall entries, the Riot Client's install list, and Xbox app packages. See [Launchers](launchers.md).
 3. **Folders.** Sub-folders of `gameRoots`; then uninstall-registry folders and `discoverRoots` sub-folders that contain engine files.
 4. **Manual additions** from `overrides.json`.
 5. **For each game:**

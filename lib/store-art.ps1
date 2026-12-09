@@ -1,27 +1,13 @@
-# Non-Steam artwork sources (dot-sourced by fetch-covers.ps1 after lib\steam-art.ps1).
-#  - Epic: the Epic launcher's own local catalog cache (catcache.bin) gives the official key-art URLs
+# Non-Steam artwork sources (dot-sourced by fetch-covers.ps1 after lib\steam-art.ps1 and lib\epic.ps1).
+#  - Epic: the Epic launcher's own local catalog cache (Get-EpicCatalog) gives the official key-art URLs
 #          on Epic's CDN; only the images are downloaded.
 #  - Microsoft Store: the public display catalog API, for games with overrides.games.<id>.msStoreId.
 
-function Get-EpicCatalogCache {
-  $map = @{}
-  $cc = Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data\Catalog\catcache.bin'
-  if (-not (Test-Path $cc)) { return $map }
-  try {
-    $items = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([IO.File]::ReadAllText($cc))) | ConvertFrom-Json
-    foreach ($it in $items) { if ($it.namespace -and $it.id) { $map["$($it.namespace)/$($it.id)"] = $it } }
-  } catch { }
-  return $map
-}
-
-# Epic catalog ids for an installed game: launcher manifest first, then the .egstore records in its folder.
-function Get-EpicIds($game) {
+# Epic catalog ids for an installed game: the launcher's install records first, then the .egstore records in its folder.
+function Get-EpicIds($game, $Installs = @()) {
   $ids = @()
-  foreach ($m in Get-ChildItem (Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data\Manifests\*.item') -ErrorAction SilentlyContinue) {
-    try {
-      $j = [IO.File]::ReadAllText($m.FullName) | ConvertFrom-Json
-      if ($j.InstallLocation -and $j.InstallLocation.TrimEnd('\') -ieq $game.installDir.TrimEnd('\')) { $ids += [pscustomobject]@{ ns = $j.CatalogNamespace; id = $j.CatalogItemId } }
-    } catch { }
+  foreach ($e in @($Installs)) {
+    if ($e.dir -ieq $game.installDir.TrimEnd('\')) { $ids += [pscustomobject]@{ ns = $e.ns; id = $e.item } }
   }
   foreach ($f in Get-ChildItem -LiteralPath (Join-Path $game.installDir '.egstore') -Filter *.mancpn -File -ErrorAction SilentlyContinue) {
     try { $j = [IO.File]::ReadAllText($f.FullName) | ConvertFrom-Json; $ids += [pscustomobject]@{ ns = $j.CatalogNamespace; id = $j.CatalogItemId } } catch { }
