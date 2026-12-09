@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-09
+
+**Epic games keep working with Epic's new launcher.** Epic replaced its launcher in December 2026, and Game Hub could no longer see which games it had installed.
+
+Updating from 1.2.0: replace the program and restart the server. [Updating](https://github.com/izored/gamehub/blob/v1.2.1/docs/installation.md#updating) says how. Your games, settings and play time stay as they are. If the new Epic launcher no longer lists some of your games, [Launchers › Epic Games](https://github.com/izored/gamehub/blob/v1.2.1/docs/launchers.md#epic-games) says how to re-link them.
+
 ### 🐛 Fixed
 
 - 🎮 **Epic games keep their Epic link with the new Epic Games Launcher.** The launcher Epic released in December 2026 (version 0.131) keeps its game list in a new place and deletes the old one. A rescan then lost every Epic game's link: Fortnite and other games that need Epic stopped starting from Game Hub. Game Hub now reads the new launcher's list and catalog, and still reads the old launcher's. A game Epic is updating stays in the library; a first download that hasn't finished doesn't appear until it has.
@@ -239,6 +245,7 @@ First public release.
 - Executable and folder paths on excluded drives are refused before they are touched.
 - The web app never inserts game data as HTML.
 
-[Unreleased]: https://github.com/izored/gamehub/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/izored/gamehub/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/izored/gamehub/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/izored/gamehub/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/izored/gamehub/releases/tag/v1.1.0
