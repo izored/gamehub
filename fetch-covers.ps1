@@ -57,8 +57,10 @@ if ($todo.Count) {
 
 # Microsoft Store (explicit msStoreId) and Epic's local catalog cache for everything Steam could not cover
 if ($leftover.Count) {
+  . (Join-Path $Root 'lib\epic.ps1')
   . (Join-Path $Root 'lib\store-art.ps1')
-  $epic = Get-EpicCatalogCache
+  $epic = Get-EpicCatalog
+  $epicInstalls = @(Get-EpicInstalls $epic)
   foreach ($g in $leftover) {
     $o = if ($ovr -and $ovr.games) { $ovr.games.($g.id) } else { $null }
     $saved = @(); $via = ''
@@ -68,7 +70,7 @@ if ($leftover.Count) {
       catch { Write-Host "  Microsoft Store lookup failed for $($g.name): $($_.Exception.Message)" }
     }
     if ($saved -notcontains 'cover') {
-      foreach ($e in (Get-EpicIds $g)) {
+      foreach ($e in (Get-EpicIds $g $epicInstalls)) {
         $item = $epic["$($e.ns)/$($e.id)"]
         if (-not $item) { continue }
         $saved = @(Save-EpicArt $item $g.id $coversDir); $via = "Epic catalog '$($item.title)'"

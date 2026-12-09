@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### 🐛 Fixed
+
+- 🎮 **Epic games keep their Epic link with the new Epic Games Launcher.** The launcher Epic released in December 2026 (version 0.131) keeps its game list in a new place and deletes the old one. A rescan then lost every Epic game's link: Fortnite and other games that need Epic stopped starting from Game Hub. Game Hub now reads the new launcher's list and catalog, and still reads the old launcher's. A game Epic is updating stays in the library; a first download that hasn't finished doesn't appear until it has.
+
 ## [1.2.0] - 2026-11-29
 
 **Game Hub stays out of your way while you play.** It no longer jumps in front of a game you're still in, the controller question moved to a small card in the corner, and every logo now looks the same size.

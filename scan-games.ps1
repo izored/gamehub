@@ -3,7 +3,7 @@
   Game Hub scanner - builds data\games.json and data\art\* .
 
   Sources, in priority order (first one to claim an install folder wins):
-    1. Launcher records   Steam app manifests, Epic launcher manifests, Ubisoft Connect registry,
+    1. Launcher records   Steam app manifests, Epic launcher install records, Ubisoft Connect registry,
                           GOG Galaxy registry, Battle.net / Amazon Games uninstall entries, Riot Client
                           install files, Rockstar Games registry, Xbox app / Microsoft Store packages
                           (MicrosoftGame.config); Steam's own play time comes from localconfig.vdf
@@ -17,6 +17,7 @@
 #>
 param([string]$Root = $PSScriptRoot, [switch]$NoCovers)
 . (Join-Path $Root 'lib\paths.ps1')
+. (Join-Path $Root 'lib\epic.ps1')
 $Data = Initialize-HubData $Root   # your settings and data, apart from the program (lib\paths.ps1)
 
 $ErrorActionPreference = 'Continue'
@@ -372,17 +373,18 @@ if ($steamPath) {
   }
 }
 
-# 1b. Epic (registered with the launcher) ---------------------------------
+# 1b. Epic (registered with the launcher, old or new: lib\epic.ps1) -------
 Write-Host 'Epic...'
-foreach ($m in Get-ChildItem (Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data\Manifests\*.item') -ErrorAction SilentlyContinue) {
-  $j = [IO.File]::ReadAllText($m.FullName) | ConvertFrom-Json
-  if ($j.bIsIncompleteInstall -or ($j.MainGameAppName -and $j.MainGameAppName -ne $j.AppName)) { continue }
-  $dir = $j.InstallLocation
-  if (-not (Test-Allowed $dir) -or -not (Test-Path -LiteralPath $dir)) { continue }
-  $exe = Join-Path $dir $j.LaunchExecutable.Replace('/', '\')
-  if (-not (Test-Path -LiteralPath $exe)) { $exe = Find-GameExe $dir $j.DisplayName }
-  $uri = 'com.epicgames.launcher://apps/{0}%3A{1}%3A{2}?action=launch&silent=true' -f $j.CatalogNamespace, $j.CatalogItemId, $j.AppName
-  Add-Game -Source 'epic' -IdBase ('epic-' + (Get-Slug (Split-Path $dir -Leaf))) -Name (Get-CleanName $j.DisplayName) -Dir $dir -Exe $exe -LaunchUri $uri
+foreach ($e in @(Get-EpicInstalls)) {
+  $dir = $e.dir
+  if ($e.addon -or -not (Test-Allowed $dir) -or -not (Test-Path -LiteralPath $dir)) { continue }
+  $exe = if ($e.exe) { Join-Path $dir $e.exe } else { '' }
+  $hasExe = $exe -and (Test-Path -LiteralPath $exe)
+  # a first download that hasn't finished is not a game yet; a game being updated still is (Epic finishes the update when it starts)
+  if (-not $e.complete -and -not $hasExe) { continue }
+  $name = if ($e.name) { Get-CleanName $e.name } else { Get-PrettyFolder (Split-Path $dir -Leaf) }
+  if (-not $hasExe) { $exe = Find-GameExe $dir $name }
+  Add-Game -Source 'epic' -IdBase ('epic-' + (Get-Slug (Split-Path $dir -Leaf))) -Name $name -Dir $dir -Exe $exe -LaunchUri (Get-EpicLaunchUri $e)
 }
 
 # 1c. Ubisoft Connect -------------------------------------------------------
